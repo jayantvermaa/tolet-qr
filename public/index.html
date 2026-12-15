@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>To-Let QR – Scan, View, Connect</title>
+<meta name="claude:search" content="A QR-based house rental web app. Landlords list a home with photos, rent and rules, then print a To-Let QR sticker for the gate. Passers-by scan it, see the details, and send an interest request. The landlord accepts matching requests and shares the phone number and chat. Looks like a clean mobile-first marketplace.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171f;--mu:#667085;--bd:#e3e6ec;--pr:#e8590c;--prt:#fff;--ok:#12805c;--okb:#e3f6ee;--no:#b42318;--nob:#fdeceb;--wa:#fff4e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101319;--card:#1a1e27;--tx:#eef0f4;--mu:#98a2b3;--bd:#2c3240;--pr:#ff8a4c;--prt:#1a1205;--ok:#4cd6a0;--okb:#12392d;--no:#ff8f86;--nob:#3b1a18;--wa:#3a2c12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101319;--card:#1a1e27;--tx:#eef0f4;--mu:#98a2b3;--bd:#2c3240;--pr:#ff8a4c;--prt:#1a1205;--ok:#4cd6a0;--okb:#12392d;--no:#ff8f86;--nob:#3b1a18;--wa:#3a2c12;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 90px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+nav b{font-size:18px;margin-right:8px;white-space:nowrap;align-self:center}
+nav button{white-space:nowrap;border:0;background:none;color:var(--mu);padding:8px 12px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--pr);color:var(--prt)}
+.badge{background:var(--no);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:0 0 14px}
+h1{font-size:28px;line-height:1.2;margin:8px 0}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:0 0 6px}
+.mu{color:var(--mu);font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:80px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 18px;background:var(--pr);color:var(--prt);font:inherit;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--bd)}.btn.ok{background:var(--ok);color:var(--card)}.btn.no{background:var(--nob);color:var(--no)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{margin:0;font-weight:500;border:1px solid var(--bd);border-radius:20px;padding:6px 12px;display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14px}
+.chips input{width:auto}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);margin:2px 4px 2px 0}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px}.st.pending{background:var(--wa)}.st.accepted{background:var(--okb);color:var(--ok)}.st.declined{background:var(--nob);color:var(--no)}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}.gal img{height:200px;border-radius:10px;flex:none;max-width:90%;object-fit:cover}
+.sticker{background:#fff;color:#000;width:280px;margin:0 auto;padding:18px 18px 14px;text-align:center;border-radius:6px;border:1px solid #ccc}
+.sticker .t{font:900 46px/1 Arial Black,Arial,sans-serif;letter-spacing:2px;margin-bottom:6px}.sticker svg{width:100%;height:auto;display:block}.sticker .cd{font:700 22px/1.2 Arial,sans-serif;letter-spacing:3px;margin-top:6px}
+.note{background:var(--wa);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.alert{background:var(--okb);color:var(--ok);border-radius:12px;padding:12px;margin:10px 0;font-weight:500}
+.fit{font-size:13px;margin:8px 0}.fit.y{color:var(--ok)}.fit.n{color:var(--no)}
+#chat{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);z-index:9;max-width:760px;margin:0 auto;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding:12px;display:none;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#msgs{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.m{max-width:80%;padding:7px 11px;border-radius:12px;background:var(--bg);font-size:14px}.m.r{align-self:flex-end;background:var(--pr);color:var(--prt)}.m.l{align-self:flex-start}.m small{font-weight:700}
+.m small{display:block;opacity:.7;font-size:11px}
+@media print{body *{visibility:hidden}.sticker,.sticker *{visibility:visible}.sticker{position:absolute;left:0;top:0;border:0}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div class="wrap"><div id="app">Loading…</div></div>
+<div id="chat"></div>
+<script>
+const $=s=>document.querySelector(s);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const WHO=['Girls only','Boys only','Family','Bachelors','Student Girls','Student Boys'];
+const FAC=['Water 24x7','Power backup','Parking','Lift','WiFi','Furnished','Security','Gas pipeline','Balcony','Geyser'];
+let db=null,uid=null,live=false,view='home',listings=[],reqs=[],prof={},photos=[],openId=null,showForm=false,madeId=null,chatId=null,chatRole=null,unChat=null,dl=null,tmode=false,homeId=null,viewed=[],editId=null;const seenSet={},codeBusy={};const newCode=()=>{let c;do{c=String(Math.floor(100000+Math.random()*900000))}while(listings.some(l=>l.code===c));return c};
+const L={};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(x){return null}}
+function col(path){
+  const q=encodeURIComponent(path),H={'Content-Type':'application/json'};
+  const w=(m,id,d)=>fetch('/api/doc?path='+q+'&id='+encodeURIComponent(id),{method:m,headers:H,body:JSON.stringify(d)});
+  return{watch(cb){let v=-1,on=true;const tick=async()=>{try{const r=await(await fetch('/api/col?path='+q+'&v='+v)).json();if(!r.same){v=r.v;cb(r.docs)}}catch(x){}if(on)setTimeout(tick,1500)};tick();return()=>{on=false}},
+    set(id,d){return w('PUT',id,d)},upd(id,d){return w('PATCH',id,d)}}}
+async function getProf(){const r=await(await fetch('/api/col?path=prof&v=-1')).json();return (r.docs||[]).find(d=>d.id===uid)||{}}
+async function setProf(p){prof=p;await col('prof').set(uid,p)}
+const LISTS=col;
+const mineL=()=>listings.filter(l=>l.ownerId===uid).sort((a,b)=>b.created-a.created);
+const inbox=()=>reqs.filter(r=>r.ownerId===uid).sort((a,b)=>b.created-a.created);
+const myReqs=()=>reqs.filter(r=>r.tenantId===uid).sort((a,b)=>b.created-a.created);
+const unseen=()=>myReqs().filter(r=>r.status==='accepted'&&!r.seen).length;
+const pend=()=>inbox().filter(r=>r.status==='pending').length;
+function fit(l,t){const why=[];if(!l)return{ok:false,why:['Listing removed']};
+  if(!(l.forWho||[]).flatMap(w=>w==='Students'?['Student Girls','Student Boys']:[w]).includes(t.cat))why.push('Property is not offered to “'+t.cat+'”');
+  if(+t.members>+l.members)why.push('Wants '+t.members+' people, only '+l.members+' allowed');
+  if((/Girls/.test(t.cat)&&t.gender!=='Female')||(/Boys/.test(t.cat)&&t.gender!=='Male'))why.push('Gender does not fit “'+t.cat+'”');
+  return{ok:!why.length,why}}
+function qrPath(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+4)+','+(r+4)+'h1v1h-1z';return{d,n:n+8}}
+let base='';const pubUrl=id=>(base||location.href.split('#')[0])+'#l-'+id;
+function go(v,id){view=v;if(id!==undefined)openId=id;showForm=false;editId=null;if(v!=='public'&&location.hash&&!tmode)history.replaceState(null,'',location.pathname+location.search);render();scrollTo(0,0)}
+function nav(){
+  if(tmode){const on=k=>k==='home'?(view==='public'&&openId===homeId):k==='viewed'?(view==='viewed'||(view==='public'&&openId!==homeId)):view==='tinbox';
+    const T=[['home','Home',"go('public','"+homeId+"')"],['viewed','Your viewed property',"go('viewed')"],['tinbox','Inbox'+(unseen()?'<span class="badge">'+unseen()+'</span>':''),"go('tinbox')"]];
+    $('#nav').innerHTML='<b>🏠 To-Let QR</b>'+T.map(x=>'<button class="'+(on(x[0])?'on':'')+'" onclick="'+x[2]+'">'+x[1]+'</button>').join('');return}
+  const t=[['home','Home'],['add','List property'],['mine','My listings'],['inbox','Inbox'+(pend()?'<span class="badge">'+pend()+'</span>':'')],['chats','Chat']];
+  $('#nav').innerHTML='<b>🏠 To-Let QR</b>'+t.map(x=>'<button class="'+(view===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>').join('')}
+function refresh(){nav();if(view==='add'||showForm)return;render()}
+function render(){nav();const v={home:vHome,add:vAdd,qr:vQr,mine:vMine,inbox:vInbox,chats:vChats,reqs:vReqs,viewed:vViewed,tinbox:vTinbox,public:vPublic}[view]||vHome;
+  $('#app').innerHTML=(live?'':'<div class="note">Demo mode: data stays on this device only, so you can test both landlord and tenant roles here. Open the published link inside Claude (signed in) for shared mode.</div>')+v();markViewed();fillEdit()}
+function vHome(){return '<div class="card"><h1>Stop calling. Just scan.</h1><p class="mu">Landlords put a To-Let QR on the gate. Anyone walking by scans it, sees photos, rent and rules, and sends their details. The landlord replies when free, no missed calls.</p></div>'+
+ '<div class="row"><div class="card"><h2>I’m a landlord</h2><p class="mu">Add your home, get a printable QR, review requests in your inbox.</p><button class="btn" onclick="go(\'add\')">List my property</button></div>'+
+ '</div>'+
+ '<div class="card"><h3>Have a To-Let code?</h3><p class="mu">No QR handy? Type the number printed under it.</p><div style="display:flex;gap:8px"><input id="fc" inputmode="numeric" placeholder="6-digit code"><button class="btn" onclick="findCode()">Open</button></div></div>'+
+ '<div class="card"><h3>How it works</h3><ol class="mu"><li>Landlord fills the form and generates the QR.</li><li>Print it and stick it outside the home.</li><li>Seeker scans, views the home (owner’s number stays hidden) and sends details.</li><li>Landlord accepts only if the seeker matches the preferences.</li><li>Seeker gets a notification with the number, and can chat.</li></ol></div>'}
+function chips(name,arr,sel){return '<div class="chips">'+arr.map(x=>'<label><input type="checkbox" name="'+name+'" value="'+e(x)+'"'+((sel||[]).includes(x)?' checked':'')+'>'+e(x)+'</label>').join('')+'</div>'}
+function vAdd(){return '<div class="card"><h2>List your property</h2><form onsubmit="return false">'+
+ '<div class="row"><div><label>Your name</label><input id="on" value="'+e(prof.name)+'"></div><div><label>Phone (hidden from public)</label><input id="op" type="tel" value="'+e(prof.phone)+'"></div></div>'+
+ '<label>Home photos (up to 4)</label><input type="file" accept="image/*" multiple onchange="addPh(this)"><div id="prev" class="gal" style="margin-top:8px"></div>'+
+ '<div class="row"><div><label>Rent per month (₹)</label><input id="rent" type="number" min="0"></div><div><label>Max members allowed</label><input id="mem" type="number" min="1" value="2"></div>'+
+ '<div><label>BHK</label><select id="bhk"><option>1 RK</option><option>1 BHK</option><option selected>2 BHK</option><option>3 BHK</option><option>4+ BHK</option></select></div></div>'+
+ '<label>Location / address</label><input id="loc" placeholder="Area, landmark, city">'+
+ '<label>Facilities</label>'+chips('fac',FAC)+
+ '<label>Who can rent?</label>'+chips('who',WHO)+
+ '<label>Specifications / notes</label><textarea id="notes" placeholder="Deposit, floor, no smoking, veg only, timings…"></textarea>'+
+ '<p><button class="btn" onclick="saveL()">Generate QR</button></p></form></div>'}
+function addPh(inp){[...inp.files].slice(0,4-photos.length).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,520/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',.55));prevPh()};im.src=r.result};r.readAsDataURL(f)})}
+function prevPh(){const p=$('#prev');if(p)p.innerHTML=photos.map(s=>'<img src="'+s+'">').join('')}
+const chk=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(x=>x.value);
+async function saveL(){const g=i=>$('#'+i).value.trim();
+  const d={name:g('on'),phone:g('op'),rent:+g('rent'),members:+g('mem'),bhk:g('bhk'),loc:g('loc'),fac:chk('fac'),forWho:chk('who'),notes:g('notes')};
+  if(!d.name||!/^[0-9+\- ]{8,15}$/.test(d.phone)||!d.rent||!d.loc||!d.forWho.length){alert&&0;return toast('Please add name, a valid phone, rent, location and who can rent.')}
+  await setProf({name:d.name,phone:d.phone});const id=rand();
+  await col('listings').set(id,{ownerId:uid,ownerName:d.name,rent:d.rent,members:d.members,bhk:d.bhk,loc:d.loc,fac:d.fac,forWho:d.forWho,notes:d.notes,photos:photos,code:newCode(),created:Date.now()});
+  photos=[];madeId=id;go('qr',id)}
+function toast(m){const n=document.createElement('div');n.className='note';n.textContent=m;n.style.cssText='position:fixed;top:60px;left:16px;right:16px;z-index:20;max-width:600px;margin:auto;border:1px solid var(--pr)';document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+function vQr(){const l=listings.find(x=>x.id===openId);if(!l)return '<div class="card">Loading…</div>';const q=qrPath(pubUrl(l.id));if(!l.code&&l.ownerId===uid&&!codeBusy[l.id]){codeBusy[l.id]=1;col('listings').upd(l.id,{code:newCode()})}
+  return '<div class="card"><h2>Your QR is ready</h2><p class="mu">Print it and stick it outside the property. Only “TO LET” and the QR appear on the sticker.</p>'+
+  '<div class="sticker"><div class="t">TO LET</div><svg viewBox="0 0 '+q.n+' '+q.n+'" shape-rendering="crispEdges"><rect width="'+q.n+'" height="'+q.n+'" fill="#fff"/><path d="'+q.d+'" fill="#000"/></svg><div class="cd">'+(l.code?'Code: '+e(l.code):'')+'</div></div>'+
+  '<p style="text-align:center"><button class="btn" onclick="dlQr(\''+l.id+'\')">Download QR to print</button> <button class="btn g" onclick="go(\'public\',\''+l.id+'\')">Preview listing</button></p>'+
+  '<p class="mu" style="text-align:center">Tip: Export → PDF in the artifact menu also prints just the sticker.</p></div>'}
+async function dlQr(id){const q=qrPath(pubUrl(id));
+  const s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="800" height="960"><rect width="400" height="480" fill="#fff"/><text x="200" y="95" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="76">TO LET</text><svg x="40" y="125" width="320" height="320" viewBox="0 0 '+q.n+' '+q.n+'" shape-rendering="crispEdges"><path d="'+q.d+'" fill="#000"/></svg><text x="200" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="28" letter-spacing="3">'+(((listings.find(x=>x.id===id)||{}).code)?'Code: '+listings.find(x=>x.id===id).code:'')+'</text></svg>';
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='to-let-qr.svg';a.click()}catch(x){toast('Download unavailable here. Use Export → PDF from the artifact menu.')}}
+function vMine(){const a=mineL();if(!a.length)return '<div class="card">No listings yet. <a href="#" onclick="go(\'add\');return false">Add your first property</a>.</div>';
+  return a.map(l=>'<div class="card"><h3>'+e(l.bhk)+' · ₹'+e(l.rent)+'/mo</h3><div class="mu">'+e(l.loc)+'</div><p>'+l.forWho.map(w=>'<span class="tag">'+e(w)+'</span>').join('')+'</p><p class="mu">'+reqs.filter(r=>r.listingId===l.id).length+' request(s)</p><button class="btn" onclick="go(\'qr\',\''+l.id+'\')">Show QR</button> <button class="btn g" onclick="go(\'public\',\''+l.id+'\')">Preview</button></div>').join('')}
+function vPublic(){const l=listings.find(x=>x.id===openId);if(!l)return '<div class="card">Listing not found yet. If you just scanned a QR, give it a moment, or the owner removed it.</div>';
+  const det=(k,v)=>'<div><div class="mu">'+k+'</div><b>'+e(v)+'</b></div>';
+  let h=statusCards(l.id)+'<div class="card">'+(l.photos&&l.photos.length?'<div class="gal">'+l.photos.map(s=>'<img src="'+e(s)+'">').join('')+'</div>':'')+
+   '<h2>'+e(l.bhk)+' for rent</h2><div class="row">'+det('Rent','₹'+l.rent+' / month')+det('Members allowed',l.members)+det('Location',l.loc)+det('Owner',l.ownerName)+'</div>'+
+   '<h3 style="margin-top:14px">Available for</h3><p>'+l.forWho.map(w=>'<span class="tag">'+e(w)+'</span>').join('')+'</p>'+
+   (l.fac.length?'<h3>Facilities</h3><p>'+l.fac.map(w=>'<span class="tag">'+e(w)+'</span>').join('')+'</p>':'')+
+   (l.notes?'<h3>Owner’s notes</h3><p>'+e(l.notes)+'</p>':'')+
+   '<div class="note">📞 The owner’s number stays hidden until they accept your request.</div>';
+  if(!showForm)return h+(myReqs().some(r=>r.listingId===l.id&&r.status!=='declined')?'':'<button class="btn" onclick="openForm()">I like it – send my details</button>')+'</div>';
+  return h+'</div><div class="card"><h2>'+(editId?'Edit your details':'Your details')+'</h2><form onsubmit="return false"><div class="row"><div><label>Name</label><input id="tn"></div><div><label>Phone</label><input id="tp" type="tel"></div></div>'+
+   '<div class="row"><div><label>I am</label><select id="tg"><option>Male</option><option>Female</option></select></div><div><label>Looking as</label><select id="tc">'+WHO.map(w=>'<option>'+w+'</option>').join('')+'</select></div><div><label>People staying</label><input id="tm" type="number" min="1" value="1"></div></div>'+
+   '<div class="row"><div><label>Rent ₹'+e(l.rent)+' is</label><select id="tr"><option value="ok">OK for me</option><option value="neg">Negotiable</option></select></div><div><label>I am a</label><select id="ts" onchange="tsChg()"><option>Working professional</option><option>Student</option><option>Other</option></select></div></div>'+
+   '<div id="wk">'+wkHtml('Working professional')+'</div>'+
+   '<div class="row"><div><label>Where are you from? (hometown)</label><input id="tf"></div><div><label>Where do you live right now?</label><input id="tl"></div></div>'+
+   '<p><button class="btn" onclick="sendR(\''+l.id+'\')">'+(editId?'Save changes':'Send to owner')+'</button> <button class="btn g" onclick="closeForm()">Cancel</button></p></form></div>'}
+async function sendR(lid){const g=i=>$('#'+i).value.trim();const l=listings.find(x=>x.id===lid);
+  const t={name:g('tn'),phone:g('tp'),gender:g('tg'),cat:g('tc'),members:+g('tm')||1,rent:g('tr'),status:g('ts'),home:g('tf'),now:g('tl'),work:[...document.querySelectorAll('#wk input')].filter(i=>i.value.trim()).map(i=>i.dataset.l+': '+i.value.trim()).join(' · '),wd:[...document.querySelectorAll('#wk input')].map(i=>i.value.trim())};
+  if(!t.name||!/^[0-9+\- ]{8,15}$/.test(t.phone))return toast('Please add your name and a valid phone number.');
+  await (editId?col('requests').upd(editId,{t}):col('requests').set(rand(),{listingId:lid,ownerId:l.ownerId,ownerName:l.ownerName,lTitle:l.bhk+' · '+l.loc,tenantId:uid,t,status:'pending',seen:false,created:Date.now()}));editId=null;
+  showForm=false;toast('Saved! Keep this page. The owner’s reply will show at the top.');render();scrollTo(0,0)}
+function wkHtml(s){const f=(l,p)=>'<label>'+l+'</label><input data-l="'+l+'" placeholder="'+p+'">';
+  if(s==='Student')return f('College / school name','Name of institute')+f('Course & year','e.g. B.Tech 2nd year')+f('College location','Area, city');
+  if(s==='Working professional')return f('Job / profession','What work do you do?')+f('Company name','Where do you work?')+f('Work location','Area, city');
+  return f('Details','Tell the owner about yourself')}
+function tsChg(){$('#wk').innerHTML=wkHtml($('#ts').value)}
+function openForm(){editId=null;showForm=true;render();scrollTo(0,0)}
+function closeForm(){editId=null;showForm=false;render()}
+function statusCards(lid){return myReqs().filter(r=>r.listingId===lid).map(tCard).join('')}
+function tCard(r){let h='<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>'+e(r.lTitle)+'</h3><span class="st '+r.status+'">'+r.status+'</span></div>';
+  if(r.status==='pending')h+='<p class="mu">Sent. Waiting for the landlord to review your details. Come back to this page later.</p><button class="btn g" onclick="editReq(\''+r.id+'\')">✏️ Edit my details</button>';
+  if(r.status==='declined')h+='<p class="mu">The landlord can’t take this one forward. Keep looking!</p>';
+  if(r.status==='accepted'&&!r.seen)h+='<div class="alert">🔔 Landlord '+e(r.ownerName)+' has accepted your request. Now you can contact this landlord.</div><button class="btn" onclick="col(\'requests\').upd(\''+r.id+'\',{seen:true})">View landlord’s number</button>';
+  if(r.status==='accepted'&&r.seen)h+='<div class="alert">✅ '+e(r.ownerName)+' accepted your request.</div><p>📞 <a href="tel:'+e(r.contactPhone)+'">'+e(r.contactPhone)+'</a></p><a class="btn" href="tel:'+e(r.contactPhone)+'">Call</a> <button class="btn g" onclick="openChat(\''+r.id+'\',\'tenant\')">Chat</button>';
+  return h+'</div>'}
+const vpath=()=>'data/users/'+uid+'/lists/viewed';
+function markViewed(){if(!tmode||view!=='public'||!openId||!uid)return;if(!listings.some(x=>x.id===openId)||viewed.some(x=>x.id===openId)||seenSet[openId])return;seenSet[openId]=1;col(vpath()).set(openId,{t:Date.now()})}
+function vViewed(){const a=[...viewed].sort((x,y)=>y.t-x.t).map(v=>({v,l:listings.find(x=>x.id===v.id)})).filter(o=>o.l);
+  if(!a.length)return '<div class="card"><h2>Your viewed properties</h2><p class="mu">Properties you open by scanning a To-Let QR are saved here.</p></div>';
+  return '<h2>Your viewed properties</h2>'+a.map(o=>{const l=o.l,r=myReqs().find(x=>x.listingId===l.id);
+    return '<div class="card">'+(l.photos&&l.photos[0]?'<div class="gal"><img src="'+e(l.photos[0])+'"></div>':'')+'<h3>'+e(l.bhk)+' · ₹'+e(l.rent)+'/mo</h3><div class="mu">'+e(l.loc)+' · Owner: '+e(l.ownerName)+'</div>'+(r?'<p><span class="st '+r.status+'">Request '+r.status+'</span></p>':'')+'<button class="btn" onclick="go(\'public\',\''+l.id+'\')">View details</button></div>'}).join('')}
+function vTinbox(){const a=myReqs();
+  if(!a.length)return '<div class="card"><h2>Inbox</h2><p class="mu">Send your details for a property you like. The landlord’s reply, number and chat will appear here.</p></div>';
+  return '<h2>Inbox</h2>'+a.map(tCard).join('')}
+function editReq(id){const r=reqs.find(x=>x.id===id);if(!r)return;editId=id;view='public';openId=r.listingId;showForm=true;render();scrollTo(0,0)}
+function fillEdit(){if(!editId||!showForm||view!=='public')return;const r=reqs.find(x=>x.id===editId);if(!r)return;const t=r.t,s=(i,v)=>{const n=$('#'+i);if(n)n.value=v==null?'':v};
+  s('tn',t.name);s('tp',t.phone);s('tg',t.gender);s('tc',t.cat);s('tm',t.members);s('tr',t.rent);s('ts',t.status);tsChg();s('tf',t.home);s('tl',t.now);
+  [...document.querySelectorAll('#wk input')].forEach((n,i)=>n.value=(t.wd||[])[i]||'')}
+function findCode(){const c=$('#fc').value.trim();const l=listings.find(x=>x.code===c);if(!l)return toast('No property found for that code.');location.hash='l-'+l.id}
+function vChats(){const a=inbox().filter(r=>r.status==='accepted');
+  if(!a.length)return '<div class="card"><h2>Chats</h2><p class="mu">Chats with the people you accepted will appear here, listed by name.</p></div>';
+  return '<div class="card"><h2>Chats</h2>'+a.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)"><div><b>'+e(r.t.name)+'</b><div class="mu">'+e(r.lTitle)+'</div></div><button class="btn'+(chatId===r.id?'':' g')+'" onclick="openChat(\''+r.id+'\',\'owner\')">Open chat</button></div>').join('')+'</div>'}
+function vInbox(){const a=inbox();if(!a.length)return '<div class="card">No requests yet. They will show up here after someone scans your QR.</div>';
+  return a.map(r=>{const l=listings.find(x=>x.id===r.listingId),f=fit(l,r.t),t=r.t;
+   return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>'+e(t.name)+' · '+e(t.gender)+'</h3><span class="st '+r.status+'">'+r.status+'</span></div><div class="mu">For: '+e(r.lTitle)+'</div>'+
+   '<p>📞 '+e(t.phone)+'<br>Looking as: <b>'+e(t.cat)+'</b> · '+e(t.members)+' person(s)<br>Rent: '+(t.rent==='ok'?'OK with it':'wants to negotiate')+'<br>From: '+e(t.home||'—')+'<br>Now living: '+e(t.now||'—')+'<br>'+e(t.status)+': '+e(t.work||'—')+'</p>'+
+   '<div class="fit '+(f.ok?'y':'n')+'">'+(f.ok?'✓ Matches your preferences':'✗ '+f.why.map(e).join('; '))+'</div>'+
+   (r.status==='pending'?'<button class="btn ok" '+(f.ok?'':'disabled')+' onclick="acc(\''+r.id+'\')">Accept</button> <button class="btn no" onclick="col(\'requests\').upd(\''+r.id+'\',{status:\'declined\'})">Decline</button>':
+    r.status==='accepted'?'<button class="btn" onclick="openChat(\''+r.id+'\',\'owner\')">Open chat</button>':'')+'</div>'}).join('')}
+async function acc(id){const p=await getProf();await col('requests').upd(id,{status:'accepted',contactPhone:p.phone||'',ownerName:p.name||''})}
+function vReqs(){const a=myReqs();if(!a.length)return '<div class="card">You haven’t sent any requests. Scan a To-Let QR to get started.</div>';
+  return a.map(r=>{let h='<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>'+e(r.lTitle)+'</h3><span class="st '+r.status+'">'+r.status+'</span></div>';
+   if(r.status==='pending')h+='<p class="mu">Waiting for the owner to review your details.</p>';
+   if(r.status==='declined')h+='<p class="mu">The owner can’t take this one forward. Keep looking!</p>';
+   if(r.status==='accepted'&&!r.seen)h+='<div class="alert">🔔 '+e(r.ownerName)+' has accepted your details. You can now contact '+e(r.ownerName)+'.</div><button class="btn" onclick="col(\'requests\').upd(\''+r.id+'\',{seen:true})">View contact number</button>';
+   if(r.status==='accepted'&&r.seen)h+='<p><b>'+e(r.ownerName)+'</b><br>📞 <a href="tel:'+e(r.contactPhone)+'">'+e(r.contactPhone)+'</a></p><a class="btn" href="tel:'+e(r.contactPhone)+'">Call</a> <button class="btn g" onclick="openChat(\''+r.id+'\')">Chat</button><p class="mu">From here, talk directly with the owner. The site is not involved further.</p>';
+   return h+'</div>'}).join('')}
+function openChat(rid,role){chatId=rid;chatRole=role;if(unChat)unChat();const r=reqs.find(x=>x.id===rid);const me=role==='tenant'?r.t.name:(r.ownerName||'Owner');
+  const c=$('#chat');c.style.display='block';c.innerHTML='<div style="display:flex;justify-content:space-between"><b>Chat · '+e(role==='tenant'?r.ownerName:r.t.name)+'</b><button class="btn g" style="padding:4px 12px" onclick="closeChat()">Close</button></div><div id="msgs"></div><div style="display:flex;gap:8px"><input id="cm" placeholder="Type a message" onkeydown="if(event.key===\'Enter\')sendM()"><button class="btn" onclick="sendM()">Send</button></div>';
+  c.dataset.me=me;$('.wrap').style.paddingBottom='360px';unChat=col('requests/'+rid+'/msgs').watch(a=>{const m=$('#msgs');if(!m)return;m.innerHTML=a.sort((x,y)=>x.t-y.t).map(x=>{const tn=(x.role||(x.from===r.tenantId?'tenant':'owner'))==='tenant';return '<div class="m '+(tn?'r':'l')+'"><small>'+e(x.name)+'</small>'+e(x.text)+'</div>'}).join('');m.scrollTop=m.scrollHeight})}
+function closeChat(){if(unChat)unChat();unChat=null;chatId=null;$('#chat').style.display='none';$('.wrap').style.paddingBottom=''}
+function sendM(){const i=$('#cm'),t=i.value.trim();if(!t)return;i.value='';col('requests/'+chatId+'/msgs').set(rand(),{from:uid,role:chatRole,name:$('#chat').dataset.me,text:t,t:Date.now()})}
+function route(){const m=location.hash.match(/^#l-([a-z0-9]+)$/);if(m){tmode=true;homeId=m[1];view='public';openId=m[1];showForm=false}render()}
+addEventListener('hashchange',route);
+(async()=>{
+  live=true;try{const i=await(await fetch('/api/info')).json();base=/^(localhost|127\.|\[::1\])/.test(location.hostname)?i.lan+'/':location.origin+'/'}catch(x){}
+  if(!uid){uid=ls('tl:uid')||'u'+rand();ls('tl:uid',uid)}
+  try{prof=await getProf()}catch(x){prof={}}
+  col('listings').watch(a=>{listings=a;refresh()});
+  col('requests').watch(a=>{reqs=a;refresh()});
+  col(vpath()).watch(a=>{viewed=a;refresh()});
+  route();
+})();
+</script>
+</body>
+</html>

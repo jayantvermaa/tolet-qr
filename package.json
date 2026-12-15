@@ -1,0 +1,1 @@
+{ "name": "tolet-qr", "version": "1.0.0", "description": "QR based rental website", "main": "server.js", "scripts": { "start": "node server.js" } }
