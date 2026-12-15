@@ -1,7 +1,7 @@
 // To-Let QR : tiny zero-dependency server (Node.js only)
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const PORT = process.env.PORT || 3000;
-const FILE = path.join(__dirname, 'data.json');
+const FILE = process.env.VERCEL ? path.join('/tmp', 'data.json') : path.join(__dirname, 'data.json');
 let db = { cols: {}, ver: {} };
 try { db = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {}
 let timer = null;
